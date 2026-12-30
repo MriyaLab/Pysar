@@ -102,3 +102,6 @@ graphify-out/
 .vscode
 .worktrees
 docs/superpowers
+
+# graphify local config
+.graphifyignore
