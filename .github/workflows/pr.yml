@@ -20,6 +20,12 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
+      # Pysar.Viewer has an Android build, which every other project reaches through its reference.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'microsoft'
+          java-version: '21'
+      - run: dotnet workload install android
       - run: dotnet restore Pysar.CI.slnf
       - name: Build
         # TODO: add -warnaserror once the existing warnings are cleared.

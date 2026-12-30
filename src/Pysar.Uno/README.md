@@ -136,11 +136,9 @@ await printer.PrintAsync(builtReport);
 | Linux | the PDF in the default viewer, to print from there |
 | iOS | the system print sheet |
 | WebAssembly | the browser's print dialog |
-| Android | nothing: `PlatformNotSupportedException` |
+| Android | the system print dialog |
 
-Android prints through a Java class the application has to subclass, which a library cannot do
-without that platform's own target framework — and this package deliberately does not have one.
-Produce the bytes yourself there and share them:
+To save or send the PDF instead of printing it, export it and hand it to the sharer:
 
 ```csharp
 var pdf = await PysarUno.ExportService.ExportAsync(builtReport, ExportFormat.Pdf);

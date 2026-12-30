@@ -258,9 +258,7 @@ await printer.PrintAsync(builtReport);
 - Blazor: `BlazorReportPrinter` + `reportPrint.js` (browser print dialog)
 - Console sample: `--print` opens OS print/preview for generated PDFs
 
-Avalonia and Uno print on Windows, macOS, Linux, iOS and in the browser. On Android they throw
-`PlatformNotSupportedException`: export the PDF and share it from the application instead. MAUI prints
-on Android.
+Avalonia and Uno print on Windows, macOS, Linux, iOS, Android and in the browser.
 
 In the browser, a page with a Content Security Policy has to allow `data:` in `script-src` and `blob:`
 in `frame-src` for Avalonia and Uno to print.

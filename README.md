@@ -385,10 +385,9 @@ events only bubble — a descendant's handler is what runs before the `ScrollVie
 like Avalonia's `MacPinchMonitor` is needed: WinUI raises `ManipulationDelta` for a trackpad pinch on
 every Uno host.
 
-Printing opens the PDFKit Print panel on macOS, the print sheet on iOS and the browser's print dialog
-on WebAssembly. Windows prints through the default PDF application, and Linux opens the PDF in the
-default viewer. Android throws `PlatformNotSupportedException`; produce the bytes through
-`PysarUno.ExportService` there and hand them to `PysarUno.Sharer`, which opens a share sheet.
+Printing opens the PDFKit Print panel on macOS, the print sheet on iOS, the print dialog on Android and
+the browser's print dialog on WebAssembly. Windows prints through the default PDF application, and Linux
+opens the PDF in the default viewer.
 
 ### Blazor
 

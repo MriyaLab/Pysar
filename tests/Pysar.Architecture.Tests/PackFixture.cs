@@ -4,7 +4,7 @@ using System.IO.Compression;
 namespace Pysar.Architecture.Tests;
 
 /// <summary>
-///     Packs the two shipping libraries into a temporary directory once, and exposes the entry
+///     Packs the shipping libraries whose layout is tested into a temporary directory once, and exposes the entry
 ///     names of each produced .nupkg.
 /// </summary>
 public sealed class PackFixture : IDisposable
@@ -16,6 +16,7 @@ public sealed class PackFixture : IDisposable
     {
         Pack("src/Pysar/Pysar.csproj");
         Pack("src/Pysar.Xaml/Pysar.Xaml.csproj");
+        Pack("src/Pysar.Viewer/Pysar.Viewer.csproj");
     }
 
     public IReadOnlyList<string> EntriesOf(string packageId)

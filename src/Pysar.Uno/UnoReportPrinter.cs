@@ -8,16 +8,11 @@ namespace Pysar.Uno;
 
 /// <summary>
 ///     Renders a vector PDF and hands it to whatever the host can print with: the system Print panel on
-///     macOS, the print sheet on iOS and the browser's print dialog on WebAssembly. Windows prints
-///     through the default PDF application, or opens the PDF there when it registers no print verb.
-///     Linux opens the PDF in the default viewer.
+///     macOS, the print sheet on iOS, the print dialog on Android and the browser's print dialog on
+///     WebAssembly. Windows prints through the default PDF application, or opens the PDF there when it
+///     registers no print verb. Linux opens the PDF in the default viewer.
 /// </summary>
 /// <remarks>
-///     Android is not covered. It prints through a Java class the application has to subclass, which a
-///     library cannot do without the platform's own target framework - and this package deliberately
-///     does not have one. An application there produces the bytes through
-///     <see cref="PysarUno.ExportService"/> and shares them itself.
-///
 ///     These are runtime checks, not compile-time ones: this is a single <c>net10.0</c> assembly
 ///     that every Uno head loads, so the host is only known once it runs.
 /// </remarks>
@@ -34,13 +29,6 @@ public sealed class UnoReportPrinter : IReportPrinter
     public async Task PrintAsync(Report report, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(report);
-
-        if (OperatingSystem.IsAndroid())
-        {
-            throw new PlatformNotSupportedException(
-                "Printing is not implemented for Uno on Android. Render the report through "
-                + "PysarUno.ExportService and share the PDF bytes from the application.");
-        }
 
         // Prefer the queue registration captured on OnLaunched: PrintAsync is often awaited off the
         // UI thread after PDF rendering, and GetForCurrentThread() is then null. Fall back to the
@@ -59,6 +47,13 @@ public sealed class UnoReportPrinter : IReportPrinter
         if (OperatingSystem.IsBrowser())
         {
             await BrowserPdfPrint.PrintAsync(pdfBytes, PrintPaper.From(report.PageFormat)).ConfigureAwait(false);
+            return;
+        }
+
+        if (OperatingSystem.IsAndroid())
+        {
+            await AndroidPdfPrint.PrintAsync(pdfBytes, GetJobName(report), PrintPaper.From(report.PageFormat))
+                .ConfigureAwait(false);
             return;
         }
 
@@ -82,7 +77,7 @@ public sealed class UnoReportPrinter : IReportPrinter
     private static async Task<bool> TryShowPrintPanelAsync(
         DispatcherQueue dispatcher, Report report, byte[] pdfBytes, CancellationToken cancellationToken)
     {
-        var jobName = string.IsNullOrWhiteSpace(report.Metadata.Title) ? "Report" : report.Metadata.Title;
+        var jobName = GetJobName(report);
         var paper = PrintPaper.From(report.PageFormat);
 
         if (dispatcher.HasThreadAccess)
@@ -115,6 +110,9 @@ public sealed class UnoReportPrinter : IReportPrinter
 
         return await shown.Task.ConfigureAwait(false);
     }
+
+    private static string GetJobName(Report report)
+        => string.IsNullOrWhiteSpace(report.Metadata.Title) ? "Report" : report.Metadata.Title;
 
     private static bool ShowPrintPanel(byte[] pdfBytes, string jobName, PrintPaper paper)
         => OperatingSystem.IsIOS()

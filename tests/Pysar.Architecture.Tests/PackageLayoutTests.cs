@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Xunit;
 
 namespace Pysar.Architecture.Tests;
@@ -82,6 +83,18 @@ public sealed class PackageLayoutTests
 
         foreach (var gone in new[] { "Core", "Binding", "Elements", "Export", "Skia", "Xaml.Model", "Xaml.SourceGen" })
             Assert.DoesNotContain($"id=\"Pysar.{gone}\"", nuspec);
+    }
+
+    [Theory]
+    [InlineData("net10.0")]
+    // Without this one an Android application falls back to net10.0, whose printing only throws.
+    [InlineData("net10.0-android")]
+    public void Viewer_ShipsABuildFor(string targetFramework)
+    {
+        // NuGet appends the platform version to the folder name, as in net10.0-android36.0.
+        var folder = new Regex($@"^lib/{Regex.Escape(targetFramework)}[\d.]*/Pysar\.Viewer\.dll$");
+
+        Assert.Contains(_pack.EntriesOf("Pysar.Viewer"), entry => folder.IsMatch(entry));
     }
 
     [Fact]
