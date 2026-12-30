@@ -295,9 +295,9 @@ still needs one `AddFont`: the file is not copied into the head, and `FontManage
 it. A XAML `FontFamily` resource is not a registration. Styles stay `Normal`, `Bold`, `Italic`
 and `BoldItalic`. SemiBold, Light, stretch and per-character fallbacks are not shared, and Bold
 against a Regular-only file is not a real bold — the bytes that come back may be the regular
-face, because Avalonia's simulations are not kept on the `SKTypeface`. This bridge is Avalonia
-only. Console, the design-time preview, MAUI, WPF and Uno do not have `FontManager` and keep
-`AddFont`.
+face, because Avalonia's simulations are not kept on the `SKTypeface`. These
+rules are Avalonia's own: MAUI resolves `ConfigureFonts` aliases and Uno resolves `UnoFont` families
+instead. Console, the design-time preview, WPF and Blazor still need `AddFont`.
 
 On the desktop, `Ctrl` or `Cmd` with the wheel zooms around the pointer, a plain wheel scrolls, and a
 double click magnifies and returns.
@@ -363,6 +363,10 @@ protected override void OnLaunched(LaunchActivatedEventArgs args)
         .AddFont("Fonts/Ubuntu-Bold.ttf", "Ubuntu", FontStyle.Bold));
 }
 ```
+
+A font declared as a `UnoFont` item in the application project needs no `AddFont`: a report uses the
+family name inside the file (`Cookie`, not the XAML resource key), at that file's own style. `AddFont`
+still wins when both name the same family.
 
 On the WebAssembly head this registration also takes Ctrl+wheel (and trackpad pinch) zoom over the
 report away from the page; pass `suppressBrowserZoom: false` to leave the browser's own zoom alone.

@@ -100,12 +100,21 @@ A bare name only matches a system font; if `TryGetGlyphTypeface` substitutes the
 needs one `AddFont`: the file is not copied into the head, and `FontManager` does not see it. A
 XAML `FontFamily` resource is not a registration. Styles are `Normal`, `Bold`, `Italic` and
 `BoldItalic`. SemiBold, Light, stretch and per-character fallbacks are not shared. Bold against a
-Regular-only file is not a real bold. This bridge is Avalonia only. Other hosts and the design-time
-preview keep `AddFont`. A MAUI `ConfigureFonts` alias is resolved by `UsePysar` for `FontStyle.Normal`: the report's
+Regular-only file is not a real bold.
+
+On MAUI, `UsePysar` resolves a `ConfigureFonts` alias for `FontStyle.Normal`: the report's
 `FontFamily` is that alias (`OpenSansRegular`), not a file path. Bold and Italic are separate
-`AddFont` calls with their own aliases — one file is not a family. `AddFont` still wins when both
-name the same family. `MauiImage` is not a report image: resizetizer output is not the original
-bytes. Declare images as `ReportAsset`. A WPF pack URI in XAML is resolved by that framework's own
+`ConfigureFonts` registrations with their own aliases — one file is not a family. `MauiImage` is not
+a report image: resizetizer output is not the original bytes. Declare images as `ReportAsset`.
+
+On Uno, `UsePysar` resolves a font declared as a `UnoFont` item in the application project. The
+report's `FontFamily` is the family name inside the file (`Cookie`), not the XAML resource key, and a
+file matches only its own style: a Regular file is not used for Bold.
+
+On both, `AddFont` still wins when it names the same family. Console, the design-time preview, WPF
+and Blazor have no such lookup and still need `AddFont`.
+
+A WPF pack URI in XAML is resolved by that framework's own
 loader, which knows nothing about Pysar. Such a file has to be reachable as a resource of the head
 itself - declare it as `ReportAsset` in that project, where it becomes the framework's own item
 type, rather than relying on a copy embedded in a library.
