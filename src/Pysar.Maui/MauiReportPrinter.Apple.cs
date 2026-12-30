@@ -20,14 +20,9 @@ public sealed partial class MauiReportPrinter
         if (!UIPrintInteractionController.PrintingAvailable)
             throw new NotSupportedException("Printing is not available on this device.");
 
-        var cachePath = Path.Combine(
-            FileSystem.CacheDirectory,
-            $"{SanitizeFileName(jobName)}-{Guid.NewGuid():N}.pdf");
-
-        await File.WriteAllBytesAsync(cachePath, pdfBytes).ConfigureAwait(true);
-
-        using var pdf = CGPDFDocument.FromFile(cachePath)
-            ?? throw new InvalidOperationException("The rendered PDF could not be opened for printing.");
+        // Read from memory: a file would stay in the app's cache after every print.
+        using var pdfData = new CGDataProvider(pdfBytes);
+        using var pdf = new CGPDFDocument(pdfData);
 
         if (pdf.Pages < 1)
             throw new InvalidOperationException("The rendered PDF has no pages to print.");
@@ -61,14 +56,6 @@ public sealed partial class MauiReportPrinter
         await tcs.Task.ConfigureAwait(true);
         GC.KeepAlive(paperDelegate);
 #endif
-    }
-
-    private static string SanitizeFileName(string name)
-    {
-        foreach (var c in Path.GetInvalidFileNameChars())
-            name = name.Replace(c, '_');
-
-        return string.IsNullOrWhiteSpace(name) ? "Report" : name;
     }
 
     /// <summary>Picks printer stock that matches the report page size.</summary>
