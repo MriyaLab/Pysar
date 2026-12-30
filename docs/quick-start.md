@@ -107,9 +107,14 @@ On MAUI, `UsePysar` resolves a `ConfigureFonts` alias for `FontStyle.Normal`: th
 `ConfigureFonts` registrations with their own aliases — one file is not a family. `MauiImage` is not
 a report image: resizetizer output is not the original bytes. Declare images as `ReportAsset`.
 
-On Uno, `UsePysar` resolves a font declared as a `UnoFont` item in the application project. The
-report's `FontFamily` is the family name inside the file (`Cookie`), not the XAML resource key, and a
-file matches only its own style: a Regular file is not used for Bold.
+On Uno, `UsePysar` resolves a font packaged the usual way, as `Content` under `Assets/`. The report's
+`FontFamily` is the string XAML uses (`ms-appx:///Assets/Fonts/Cookie-Regular.ttf#Cookie`) or, for a file
+in `Assets/Fonts`, the family name inside it (`Cookie`); it is not the XAML resource key. A Regular file
+is not used for Bold: that needs a file of its own in `Assets/Fonts`. Fonts that come from another
+library, such as `ms-appx:///Uno.Fonts.OpenSans/...`, are not found.
+
+The build embeds a copy of every `Content` font in the assembly, because `Content` cannot be read
+synchronously. Set `<PysarEmbedContentFonts>false</PysarEmbedContentFonts>` to leave them out.
 
 On both, `AddFont` still wins when it names the same family. Console, the design-time preview, WPF
 and Blazor have no such lookup and still need `AddFont`.

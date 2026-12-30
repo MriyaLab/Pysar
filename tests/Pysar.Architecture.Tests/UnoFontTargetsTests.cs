@@ -25,6 +25,57 @@ public sealed class UnoFontTargetsTests : IDisposable
 
         Assert.Equal("Fonts/Cookie-Regular.ttf", MsBuildProbe.Metadata(entry, "LogicalName"));
     }
+
+    // The way Uno itself packages a font: everything under Assets is Content.
+    [Theory]
+    [InlineData("""<Content Include="Assets\Fonts\Cookie-Regular.ttf" />""", "Fonts/Cookie-Regular.ttf")]
+    [InlineData("""<Content Include="Assets\Cookie-Regular.ttf" />""", "Cookie-Regular.ttf")]
+    [InlineData("""<Content Include="Typefaces\Cookie-Regular.ttf" />""", "Typefaces/Cookie-Regular.ttf")]
+    [InlineData("""<Content Include="..\Cookie-Regular.ttf" />""", "Cookie-Regular.ttf")]
+    [InlineData("""<Content Include="..\Cookie-Regular.ttf" Link="Assets\Fonts\Cookie-Regular.ttf" />""", "Fonts/Cookie-Regular.ttf")]
+    public void ContentFont_IsAlsoEmbeddedUnderTheReportsPath(string content, string reportPath)
+    {
+        WriteUnoProject(content);
+
+        var entry = Assert.Single(_probe.Entries("EmbeddedResource", "_PysarEmbedUnoFonts"));
+
+        Assert.Equal(reportPath, MsBuildProbe.Metadata(entry, "LogicalName"));
+    }
+
+    [Fact]
+    public void ContentThatIsNotAFont_IsNotEmbedded()
+    {
+        WriteUnoProject("""<Content Include="Assets\Images\logo.png" />""");
+
+        Assert.Empty(_probe.Entries("EmbeddedResource", "_PysarEmbedUnoFonts"));
+    }
+
+    [Fact]
+    public void ContentFont_AlsoAUnoFont_IsNotEmbeddedAgain()
+    {
+        WriteUnoProject("""
+                        <Content Include="Assets\Fonts\Cookie-Regular.ttf" />
+                        <UnoFont Include="Assets\Fonts\Cookie-Regular.ttf" />
+                        """);
+
+        Assert.Single(_probe.Entries("EmbeddedResource", "_PysarEmbedUnoFonts"));
+    }
+
+    [Fact]
+    public void ContentFont_WhenTheProjectOptsOut_IsNotEmbedded()
+    {
+        WriteUnoProject(
+            """<Content Include="Assets\Fonts\Cookie-Regular.ttf" />""",
+            "<PysarEmbedContentFonts>false</PysarEmbedContentFonts>");
+
+        Assert.Empty(_probe.Entries("EmbeddedResource", "_PysarEmbedUnoFonts"));
+    }
+
+    private void WriteUnoProject(string items, string properties = "")
+        => _probe.WriteProject(
+            Path.Combine(MsBuildProbe.RepositoryRoot(), "src", "Pysar.Uno", "buildTransitive", "Pysar.Uno.targets"),
+            $"<PropertyGroup>{properties}</PropertyGroup><ItemGroup>{items}</ItemGroup>");
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

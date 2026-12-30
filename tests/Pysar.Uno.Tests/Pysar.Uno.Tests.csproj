@@ -23,6 +23,7 @@
   -->
   <ItemGroup>
     <EmbeddedResource Include="..\Assets\Fonts\Ubuntu-Regular.ttf" LogicalName="Fonts/Ubuntu-Regular.ttf" />
+    <EmbeddedResource Include="..\Assets\Fonts\Ubuntu-Bold.ttf" LogicalName="Fonts/Ubuntu-Bold.ttf" />
   </ItemGroup>
 
   <ItemGroup>

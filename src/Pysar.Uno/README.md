@@ -57,9 +57,27 @@ Every read after that is a dictionary lookup, so the synchronous callers are sat
 
 ## Setup
 
-A `UnoFont` item is also embedded as `Fonts/%(Filename)%(Extension)`. `UsePysar` then resolves
-the family name inside the file (`Cookie`, not the XAML key `CookieRegular`) at that face's own
-style. `AddFont` still wins when both name the same family.
+A font the application already uses in XAML needs no `AddFont`. A report names it by the same string:
+
+```xml
+<Text Content="Invoice" FontFamily="ms-appx:///Assets/Fonts/Cookie-Regular.ttf#Cookie" />
+```
+
+For a file in `Assets/Fonts` the family name inside it (`Cookie`) works too; the XAML resource key
+(`CookieRegular`) does not. Bold and Italic come from another file of the same family in `Assets/Fonts`.
+When there is none, a system font is used rather than a fake bold. `AddFont` still wins when both name the
+same family. Fonts that come from another library, such as `ms-appx:///Uno.Fonts.OpenSans/...`, are not
+found.
+
+The build embeds a copy of every `Content` font in the assembly, because `Content` cannot be read
+synchronously. To leave the copies out, when reports need none of these fonts:
+
+```xml
+<PysarEmbedContentFonts>false</PysarEmbedContentFonts>
+```
+
+`UnoFont` items, which earlier versions needed for this, are still embedded.
+
 
 ```csharp
 protected override void OnLaunched(LaunchActivatedEventArgs args)
