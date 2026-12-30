@@ -38,7 +38,14 @@ public static class DesktopPdfPrint
     {
         if (OperatingSystem.IsWindows())
         {
-            Process.Start(new ProcessStartInfo(pdfPath) { UseShellExecute = true, Verb = "print" });
+            var startInfo = new ProcessStartInfo(pdfPath) { UseShellExecute = true };
+
+            // Edge, the default PDF handler on a clean Windows, registers no print verb; opening the
+            // file still leaves the reader one click from printing instead of failing outright.
+            if (startInfo.Verbs.Contains("print", StringComparer.OrdinalIgnoreCase))
+                startInfo.Verb = "print";
+
+            Process.Start(startInfo);
             return;
         }
 
