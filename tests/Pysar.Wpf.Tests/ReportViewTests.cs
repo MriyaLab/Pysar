@@ -80,6 +80,23 @@ public class ReportViewTests(WpfSession session)
         });
 
     [Fact]
+    public void WideningTheWindow_KeepsThePageCentred()
+        => session.Run(async () =>
+        {
+            // A fixed zoom, so the page keeps its width and only its position can follow the window.
+            using var host = await ViewHost.ShowAsync(BuildReport());
+            host.View.ZoomMode = ReportZoomMode.Custom;
+            host.View.Zoom = 0.5;
+            await host.Settle();
+
+            host.Window.Width = 1200;
+
+            await host.WaitFor(
+                () => Math.Abs(host.PageCentreOffset()) < 1,
+                "the page to be centred in the widened viewport");
+        });
+
+    [Fact]
     public void TheRendererAndExportServiceInstalledByUsePysarAreReachable()
         => session.Run(() =>
         {
@@ -139,6 +156,20 @@ public class ReportViewTests(WpfSession session)
                 await Task.Delay(10);
 
             Assert.True(condition(), $"Timed out waiting for {what}.");
+        }
+
+        /// <summary>
+        ///     How far the middle of the first page sits from the middle of the scroll viewport; zero
+        ///     when the page is centred.
+        /// </summary>
+        public double PageCentreOffset()
+        {
+            var scroll = (System.Windows.Controls.ScrollViewer)View.Content;
+            var canvas = (System.Windows.Controls.Canvas)scroll.Content;
+            var page = canvas.Children.OfType<System.Windows.Controls.Border>().First();
+
+            var pageCentre = System.Windows.Controls.Canvas.GetLeft(page) + page.Width / 2;
+            return pageCentre - scroll.ViewportWidth / 2;
         }
 
         /// <summary>Lets everything already queued run, for assertions that nothing happened.</summary>
