@@ -34,7 +34,7 @@ public static class DesktopPdfPrint
         return path;
     }
 
-    private static void OpenPath(string pdfPath)
+    internal static void OpenPath(string pdfPath)
     {
         if (OperatingSystem.IsWindows())
         {
