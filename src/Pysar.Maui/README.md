@@ -26,9 +26,9 @@ builder
     .UsePysar();
 ```
 
-A report then uses `FontFamily="OpenSansRegular"` at `FontStyle.Normal`. Bold is a second
-`ConfigureFonts` registration and its own alias. `AddFont` still wins when both name the same
-family. Images stay `ReportAsset` — `MauiImage` is resized and is not the file the report reads.
+A report then uses `FontFamily="OpenSansRegular"`, or the family name inside the file, `Open Sans`. Bold
+and Italic use the registered file of that style, so register one for each; without it the style falls
+back to a system font. `AddFont` still wins when both name the same family. Images stay `ReportAsset` — `MauiImage` is resized and is not the file the report reads.
 
 `SkiaReportRenderer`, `IReportExportService`, `IReportSharer` and `IReportPrinter` are then
 injectable: the export service writes a report to a stream or a byte array in a requested

@@ -27,6 +27,11 @@ public static class ApplicationExtensions
     /// <summary>
     ///     Registers Pysar with the application.
     /// </summary>
+    /// <remarks>
+    ///     A font packaged as a WPF <c>Resource</c> needs no <c>AddFont</c>: a report names it the way
+    ///     XAML does, <c>./Fonts/#Ubuntu</c>, with the path starting at the assembly's root. Bold and
+    ///     Italic need a file of their own. <c>AddFont</c> still wins when both name the same family.
+    /// </remarks>
     /// <param name="assemblyName">
     ///     The assembly report assets are packaged under, used to resolve pack URIs and manifest
     ///     resources. Defaults to the entry assembly's name, which is correct for the common case of
@@ -48,6 +53,11 @@ public static class ApplicationExtensions
             new FallbackFileSystem(new WpfAssetFileSystem(assemblyName), new EmbeddedAssetFileSystem()));
 
         var installation = PysarInstallation.Create(platformHandler);
+
+        // Fonts packaged for WPF resolve on a miss. AddFont in configure still wins: the collection
+        // is consulted before this fallback.
+        ((SkiaFontCollection)installation.PlatformHandler.FontCollection)
+            .SetTypefaceFallback(new WpfTypefaceFallback(assemblyName).TryResolve);
 
         // The control measures reports with the same renderer, so custom drawers reach the viewer.
         ReportViewRenderer.Instance = installation.Renderer;

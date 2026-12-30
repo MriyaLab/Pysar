@@ -102,17 +102,23 @@ XAML `FontFamily` resource is not a registration. Styles are `Normal`, `Bold`, `
 `BoldItalic`. SemiBold, Light, stretch and per-character fallbacks are not shared. Bold against a
 Regular-only file is not a real bold.
 
-On MAUI, `UsePysar` resolves a `ConfigureFonts` alias for `FontStyle.Normal`: the report's
-`FontFamily` is that alias (`OpenSansRegular`), not a file path. Bold and Italic are separate
-`ConfigureFonts` registrations with their own aliases — one file is not a family. `MauiImage` is not
+On MAUI, `UsePysar` resolves a `ConfigureFonts` registration: the report's `FontFamily` is its alias
+(`OpenSansRegular`) or the family name inside the file (`Open Sans`), not a file path. An alias at
+`Normal` is exactly that file. Bold and Italic are looked up among the registered files of the same
+family, so register a file for each; SemiBold is not used for Bold. `MauiImage` is not
 a report image: resizetizer output is not the original bytes. Declare images as `ReportAsset`.
 
 On Uno, `UsePysar` resolves a font declared as a `UnoFont` item in the application project. The
 report's `FontFamily` is the family name inside the file (`Cookie`), not the XAML resource key, and a
 file matches only its own style: a Regular file is not used for Bold.
 
-On both, `AddFont` still wins when it names the same family. Console, the design-time preview, WPF
-and Blazor have no such lookup and still need `AddFont`.
+On WPF, `UsePysar` resolves a font packaged as a `Resource`. The report's `FontFamily` is the string
+XAML uses (`./Fonts/#Ubuntu`), with the path starting at the assembly's root. Bold and Italic need a
+file of their own in that folder; a style WPF would only simulate is not used. A XAML `FontFamily`
+resource key is not a font name here.
+
+On all three, `AddFont` still wins when it names the same family. Console, the design-time preview and
+Blazor have no such lookup and still need `AddFont`.
 
 A WPF pack URI in XAML is resolved by that framework's own
 loader, which knows nothing about Pysar. Such a file has to be reachable as a resource of the head

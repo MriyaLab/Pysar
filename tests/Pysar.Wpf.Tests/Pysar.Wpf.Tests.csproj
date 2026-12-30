@@ -49,6 +49,7 @@
   <ItemGroup Condition="$([MSBuild]::IsOSPlatform('windows'))">
     <EmbeddedResource Include="..\Assets\Fonts\Ubuntu-Regular.ttf" LogicalName="Fonts/Ubuntu-Regular.ttf" />
     <Resource Include="..\Assets\Fonts\Ubuntu-Regular.ttf" Link="Fonts\Packed-Ubuntu.ttf" />
+    <Resource Include="..\Assets\Fonts\Ubuntu-Bold.ttf" Link="Fonts\Packed-Ubuntu-Bold.ttf" />
   </ItemGroup>
 
   <ItemGroup>

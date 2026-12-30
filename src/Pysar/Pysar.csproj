@@ -27,6 +27,8 @@
         <InternalsVisibleTo Include="Pysar.Maui.Tests" />
         <InternalsVisibleTo Include="Pysar.Uno" />
         <InternalsVisibleTo Include="Pysar.Uno.Tests" />
+        <InternalsVisibleTo Include="Pysar.Wpf" />
+        <InternalsVisibleTo Include="Pysar.Wpf.Tests" />
     </ItemGroup>
 
     <ItemGroup>

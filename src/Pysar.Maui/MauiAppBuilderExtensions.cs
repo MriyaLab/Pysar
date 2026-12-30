@@ -11,8 +11,9 @@ public static class MauiAppBuilderExtensions
     ///     Registers Pysar with the application: reports resolve their assets from the application
     ///     package, and <see cref="SkiaReportRenderer"/>, <see cref="IReportExportService"/>,
     ///     <see cref="IReportSharer"/>, and <see cref="IReportPrinter"/> become injectable.
-    ///     A font registered with <c>ConfigureFonts</c> is available to a report by that alias at
-    ///     <c>FontStyle.Normal</c>. <c>AddFont</c> still wins when both name the same family.
+    ///     A font registered with <c>ConfigureFonts</c> is available to a report by that alias or by
+    ///     the family name inside the file. Bold and Italic use the registered file of that style.
+    ///     <c>AddFont</c> still wins when both name the same family.
     /// </summary>
     /// <example>
     ///     <code>
@@ -37,7 +38,7 @@ public static class MauiAppBuilderExtensions
         var installation = PysarInstallation.Create(platformHandler);
         installation.Configure(configure);
 
-        // ConfigureFonts aliases resolve on a miss. AddFont above still wins: the collection is
+        // ConfigureFonts registrations resolve on a miss. AddFont above still wins: the collection is
         // consulted before this fallback.
         MauiFontBridge.Install(
             builder.Services,

@@ -236,8 +236,9 @@ builder
         .AddFont("Fonts/Ubuntu-Bold.ttf", "Ubuntu", FontStyle.Bold));
 ```
 
-A font already registered with `ConfigureFonts` is also available, by that alias, at
-`FontStyle.Normal`. Bold is a separate registration. `MauiImage` is not a report image.
+A font already registered with `ConfigureFonts` is also available, by that alias or by the family name
+inside the file. Bold and Italic use the registered file of that style, so register one for each.
+`MauiImage` is not a report image.
 
 `SkiaReportRenderer`, `IReportExportService`, `IReportSharer` and `IReportPrinter` are then
 injectable: the export service writes a report to a stream or a byte array in a requested
@@ -296,8 +297,9 @@ it. A XAML `FontFamily` resource is not a registration. Styles stay `Normal`, `B
 and `BoldItalic`. SemiBold, Light, stretch and per-character fallbacks are not shared, and Bold
 against a Regular-only file is not a real bold — the bytes that come back may be the regular
 face, because Avalonia's simulations are not kept on the `SKTypeface`. These
-rules are Avalonia's own: MAUI resolves `ConfigureFonts` aliases and Uno resolves `UnoFont` families
-instead. Console, the design-time preview, WPF and Blazor still need `AddFont`.
+rules are Avalonia's own: MAUI resolves `ConfigureFonts` registrations, Uno resolves `UnoFont` families
+and WPF resolves fonts packaged as a `Resource`. Console, the design-time preview and Blazor still need
+`AddFont`.
 
 On the desktop, `Ctrl` or `Cmd` with the wheel zooms around the pointer, a plain wheel scrolls, and a
 double click magnifies and returns.
@@ -324,6 +326,11 @@ protected override void OnStartup(StartupEventArgs e)
         .AddFont("Fonts/Ubuntu-Bold.ttf", "Ubuntu", FontStyle.Bold));
 }
 ```
+
+A font packaged as a WPF `Resource` needs no `AddFont`: a report names it the way XAML does,
+`FontFamily="./Fonts/#Ubuntu"`, with the path starting at the assembly's root. Bold and Italic need a
+file of their own in that folder; a style WPF would only simulate is not used. A XAML `FontFamily`
+resource key is not a font name here. `AddFont` still wins when both name the same family.
 
 ```xml
 <pysar:ReportView Report="{Binding Report}"

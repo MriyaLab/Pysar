@@ -21,6 +21,11 @@ protected override void OnStartup(StartupEventArgs e)
 }
 ```
 
+A font packaged as a WPF `Resource` needs no `AddFont`: a report names it the way XAML does,
+`FontFamily="./Fonts/#Ubuntu"`, with the path starting at the assembly's root. Bold and Italic need a
+file of their own in that folder; a style WPF would only simulate is not used. A XAML `FontFamily`
+resource key is not a font name here. `AddFont` still wins when both name the same family.
+
 ## Showing a report
 
 ```xml

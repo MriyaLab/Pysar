@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Pysar.Core.Enums;
+using Pysar.Skia.Helpers;
 using SkiaSharp;
 
 namespace Pysar.Uno;
@@ -56,7 +57,7 @@ internal static class UnoFontCatalog
                 continue;
             }
 
-            var key = Key(typeface.FamilyName, StyleOf(typeface));
+            var key = Key(typeface.FamilyName, typeface.ToReportFontStyle());
             if (!faces.TryAdd(key, typeface))
                 typeface.Dispose();
         }
@@ -70,21 +71,6 @@ internal static class UnoFontCatalog
         return slash.StartsWith("Fonts/", StringComparison.OrdinalIgnoreCase)
             && (slash.EndsWith(".ttf", StringComparison.OrdinalIgnoreCase)
                 || slash.EndsWith(".otf", StringComparison.OrdinalIgnoreCase));
-    }
-
-    private static FontStyle StyleOf(SKTypeface typeface)
-    {
-        var weight = typeface.FontStyle.Weight;
-        var italic = typeface.FontStyle.Slant is SKFontStyleSlant.Italic or SKFontStyleSlant.Oblique;
-        var bold = weight >= (int)SKFontStyleWeight.Bold;
-
-        return (bold, italic) switch
-        {
-            (true, true) => FontStyle.BoldItalic,
-            (true, false) => FontStyle.Bold,
-            (false, true) => FontStyle.Italic,
-            _ => FontStyle.Normal
-        };
     }
 
     private static string Key(string family, FontStyle style) => $"{family}|{style}";

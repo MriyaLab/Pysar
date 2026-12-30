@@ -50,6 +50,9 @@
     <Content Include="..\Assets\Fonts\Ubuntu-Regular.ttf"
              Link="Fonts\Ubuntu-Regular.ttf"
              CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\Assets\Fonts\Ubuntu-Bold.ttf"
+             Link="Fonts\Ubuntu-Bold.ttf"
+             CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="..\Assets\Fonts\Ubuntu-Regular.ttf"
                       LogicalName="Pysar.Maui.Tests.Fonts.Ubuntu-Regular.ttf" />
   </ItemGroup>

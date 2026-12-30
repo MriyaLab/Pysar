@@ -38,9 +38,9 @@ public static class AppBuilderExtensions
     ///     Regular-only file is not a real bold - the bytes that come back may be the regular face,
     ///     because Avalonia's simulations are not kept on the <c>SKTypeface</c>.
     ///
-    ///     These rules are Avalonia's own: MAUI resolves <c>ConfigureFonts</c> aliases and Uno resolves
-    ///     <c>UnoFont</c> families instead. Console, the design-time preview, WPF and Blazor still need
-    ///     <c>AddFont</c>.
+    ///     These rules are Avalonia's own: MAUI resolves <c>ConfigureFonts</c> registrations, Uno
+    ///     resolves <c>UnoFont</c> families and WPF resolves fonts packaged as a <c>Resource</c>.
+    ///     Console, the design-time preview and Blazor still need <c>AddFont</c>.
     /// </remarks>
     /// <param name="assemblyName">
     ///     The assembly report assets are packaged under, used to resolve <c>avares://</c> URIs.

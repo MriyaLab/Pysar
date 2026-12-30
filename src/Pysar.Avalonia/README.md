@@ -25,8 +25,9 @@ it. A XAML `FontFamily` resource is not a registration. Styles stay `Normal`, `B
 and `BoldItalic`. SemiBold, Light, stretch and per-character fallbacks are not shared, and Bold
 against a Regular-only file is not a real bold — the bytes that come back may be the regular
 face, because Avalonia's simulations are not kept on the `SKTypeface`. These
-rules are Avalonia's own: MAUI resolves `ConfigureFonts` aliases and Uno resolves `UnoFont` families
-instead. Console, the design-time preview, WPF and Blazor still need `AddFont`.
+rules are Avalonia's own: MAUI resolves `ConfigureFonts` registrations, Uno resolves `UnoFont` families
+and WPF resolves fonts packaged as a `Resource`. Console, the design-time preview and Blazor still need
+`AddFont`.
 
 ## Showing a report
 
