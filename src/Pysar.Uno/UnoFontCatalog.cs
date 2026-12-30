@@ -6,7 +6,7 @@ using SkiaSharp;
 namespace Pysar.Uno;
 
 /// <summary>
-///     Faces embedded from <c>UnoFont</c> items, keyed by the family name inside the file.
+///     Faces embedded from the application's fonts, keyed by the family name inside the file.
 ///     A face matches only its own style: a Regular file is not a Bold one.
 /// </summary>
 internal static class UnoFontCatalog
@@ -72,7 +72,7 @@ internal static class UnoFontCatalog
                 || slash.EndsWith(".otf", StringComparison.OrdinalIgnoreCase));
     }
 
-    private static FontStyle StyleOf(SKTypeface typeface)
+    internal static FontStyle StyleOf(SKTypeface typeface)
     {
         var weight = typeface.FontStyle.Weight;
         var italic = typeface.FontStyle.Slant is SKFontStyleSlant.Italic or SKFontStyleSlant.Oblique;

@@ -39,7 +39,7 @@ public static class AppBuilderExtensions
     ///     because Avalonia's simulations are not kept on the <c>SKTypeface</c>.
     ///
     ///     These rules are Avalonia's own: MAUI resolves <c>ConfigureFonts</c> aliases and Uno resolves
-    ///     <c>UnoFont</c> families instead. Console, the design-time preview, WPF and Blazor still need
+    ///     <c>ms-appx:///</c> fonts instead. Console, the design-time preview, WPF and Blazor still need
     ///     <c>AddFont</c>.
     /// </remarks>
     /// <param name="assemblyName">

@@ -19,9 +19,9 @@ public class UnoFontCatalogTests
     }
 
     [Fact]
-    public void TryResolve_BoldAgainstARegularFile_ReturnsNull()
+    public void TryResolve_StyleNoFileHas_ReturnsNull()
     {
-        Assert.Null(UnoFontCatalog.TryResolve(Assets, "Ubuntu", FontStyle.Bold));
+        Assert.Null(UnoFontCatalog.TryResolve(Assets, "Ubuntu", FontStyle.Italic));
     }
 
     [Fact]

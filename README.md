@@ -296,7 +296,7 @@ it. A XAML `FontFamily` resource is not a registration. Styles stay `Normal`, `B
 and `BoldItalic`. SemiBold, Light, stretch and per-character fallbacks are not shared, and Bold
 against a Regular-only file is not a real bold — the bytes that come back may be the regular
 face, because Avalonia's simulations are not kept on the `SKTypeface`. These
-rules are Avalonia's own: MAUI resolves `ConfigureFonts` aliases and Uno resolves `UnoFont` families
+rules are Avalonia's own: MAUI resolves `ConfigureFonts` aliases and Uno resolves `ms-appx:///` fonts
 instead. Console, the design-time preview, WPF and Blazor still need `AddFont`.
 
 On the desktop, `Ctrl` or `Cmd` with the wheel zooms around the pointer, a plain wheel scrolls, and a
@@ -364,9 +364,11 @@ protected override void OnLaunched(LaunchActivatedEventArgs args)
 }
 ```
 
-A font declared as a `UnoFont` item in the application project needs no `AddFont`: a report uses the
-family name inside the file (`Cookie`, not the XAML resource key), at that file's own style. `AddFont`
-still wins when both name the same family.
+A font the application already uses in XAML needs no `AddFont`: a report names it by the same string,
+`FontFamily="ms-appx:///Assets/Fonts/Cookie-Regular.ttf#Cookie"`. Bold and Italic come from another file
+of the same family in `Assets/Fonts`, when there is one. The build embeds a copy of every `Content` font
+for this, because `Content` cannot be read synchronously; set `PysarEmbedContentFonts` to `false` if
+reports need none of them. `AddFont` still wins when both name the same family.
 
 On the WebAssembly head this registration also takes Ctrl+wheel (and trackpad pinch) zoom over the
 report away from the page; pass `suppressBrowserZoom: false` to leave the browser's own zoom alone.

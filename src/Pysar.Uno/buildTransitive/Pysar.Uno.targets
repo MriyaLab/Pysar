@@ -1,4 +1,13 @@
 <Project>
+  <!--
+    Uno packages a font as Content, which can only be read asynchronously, while a report reads fonts
+    synchronously. A second copy inside the assembly is what lets a report use the same font by the same
+    ms-appx:/// string. An application whose reports need none of them can turn the copies off.
+  -->
+  <PropertyGroup>
+    <PysarEmbedContentFonts Condition="'$(PysarEmbedContentFonts)' == ''">true</PysarEmbedContentFonts>
+  </PropertyGroup>
+
   <!-- Run after all package imports so ReportAsset and explicit resources take precedence,
        regardless of the order NuGet imports the packages' targets. -->
   <Target Name="_PysarEmbedUnoFonts" BeforeTargets="AssignTargetPaths">
@@ -6,6 +15,23 @@
       <_PysarUnoFont Include="@(UnoFont)" LogicalName="Fonts/%(Filename)%(Extension)" />
       <_PysarUnoFont Remove="@(EmbeddedResource)" MatchOnMetadata="LogicalName" />
       <EmbeddedResource Include="@(_PysarUnoFont)" />
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(PysarEmbedContentFonts)' == 'true'">
+      <!-- The .NET SDK gives a file from outside the project a Link, so one of the two is always the
+           path in the package. -->
+      <_PysarContentFont Include="@(Content)"
+                         Condition="'%(Content.Extension)' == '.ttf' OR '%(Content.Extension)' == '.otf'"
+                         PackagePath="%(Content.Link)" />
+      <_PysarContentFont Condition="'%(_PysarContentFont.PackagePath)' == ''">
+        <PackagePath>%(Identity)</PackagePath>
+      </_PysarContentFont>
+
+      <!-- Assets/ is dropped because a report's own paths start below it. -->
+      <_PysarPackagedFont Include="@(_PysarContentFont)"
+                          LogicalName="$([System.Text.RegularExpressions.Regex]::Replace($([System.String]::Copy('%(_PysarContentFont.PackagePath)').Replace('\', '/')), '^(?i)Assets/', ''))" />
+      <_PysarPackagedFont Remove="@(EmbeddedResource)" MatchOnMetadata="LogicalName" />
+      <EmbeddedResource Include="@(_PysarPackagedFont)" />
     </ItemGroup>
   </Target>
 </Project>

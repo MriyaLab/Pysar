@@ -128,10 +128,10 @@ internal static class UnoRegistration
     {
         var installation = PysarInstallation.Create(platformHandler);
 
-        // UnoFont faces resolve by the family name inside the file. AddFont in configure still wins:
-        // the collection is consulted before this fallback.
+        // Fonts packaged for XAML resolve on a miss. AddFont in configure still wins: the collection is
+        // consulted before this fallback.
         if (platformHandler.FontCollection is SkiaFontCollection fonts)
-            fonts.SetTypefaceFallback((family, style) => UnoFontCatalog.TryResolve(assetAssembly, family, style));
+            fonts.SetTypefaceFallback(new UnoTypefaceFallback(assetAssembly, platformHandler.Assets).TryResolve);
 
         // The control measures reports with the same renderer, so custom drawers reach the viewer.
         // The renderer is not held on the handler - the control reaches it through
