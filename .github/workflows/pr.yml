@@ -28,3 +28,31 @@ jobs:
       # csproj), so this one command covers both legs of the matrix.
       - name: Test
         run: dotnet test Pysar.CI.slnf -c Release --no-build
+
+  # Pysar.Maui is outside Pysar.CI.slnf because it needs the maui workload, so nothing above compiles
+  # it. Packed the way a release does it, on the host a release uses.
+  pack-maui:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'microsoft'
+          java-version: '21'
+      - run: dotnet workload install maui
+      - run: dotnet pack src/Pysar.Maui/Pysar.Maui.csproj -c Release -o artifacts
+      - name: Check that every platform is in the package
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $package = Get-ChildItem artifacts/*.nupkg | Select-Object -First 1
+          $archive = [IO.Compression.ZipFile]::OpenRead($package.FullName)
+          $folders = $archive.Entries.FullName | Where-Object { $_ -like 'lib/*.dll' } | Split-Path
+          $archive.Dispose()
+          $folders
+          foreach ($platform in 'android', 'ios', 'maccatalyst', 'windows') {
+            if (-not ($folders -like "*-$platform*")) { throw "Pysar.Maui has no $platform build." }
+          }
