@@ -7,16 +7,16 @@ using Pysar.Viewer.Platform;
 namespace Pysar.Uno;
 
 /// <summary>
-///     Renders a vector PDF and hands it to whatever the host can print with: the macOS system
-///     Print panel (PDFKit), the shell print verb on Windows, and the default viewer on Linux so
-///     the user can print from there.
+///     Renders a vector PDF and hands it to whatever the host can print with: the system Print panel on
+///     macOS, the print sheet on iOS and the browser's print dialog on WebAssembly. Windows prints
+///     through the default PDF application, or opens the PDF there when it registers no print verb.
+///     Linux opens the PDF in the default viewer.
 /// </summary>
 /// <remarks>
-///     Android, iOS and WebAssembly are not covered. Their print paths are each an activity's, a
-///     view controller's or the browser's, and none is reachable from a class library without the
-///     platform's own target framework - which this package deliberately does not have. An
-///     application on those hosts produces the bytes through <see cref="PysarUno.ExportService"/>
-///     and shares or downloads them itself.
+///     Android is not covered. It prints through a Java class the application has to subclass, which a
+///     library cannot do without the platform's own target framework - and this package deliberately
+///     does not have one. An application there produces the bytes through
+///     <see cref="PysarUno.ExportService"/> and shares them itself.
 ///
 ///     These are runtime checks, not compile-time ones: this is a single <c>net10.0</c> assembly
 ///     that every Uno head loads, so the host is only known once it runs.
@@ -35,17 +35,17 @@ public sealed class UnoReportPrinter : IReportPrinter
     {
         ArgumentNullException.ThrowIfNull(report);
 
-        if (OperatingSystem.IsAndroid() || OperatingSystem.IsIOS() || OperatingSystem.IsBrowser())
+        if (OperatingSystem.IsAndroid())
         {
             throw new PlatformNotSupportedException(
-                "Printing is not implemented for this Uno host. Render the report through "
-                + "PysarUno.ExportService and share or download the PDF bytes from the application.");
+                "Printing is not implemented for Uno on Android. Render the report through "
+                + "PysarUno.ExportService and share the PDF bytes from the application.");
         }
 
         // Prefer the queue registration captured on OnLaunched: PrintAsync is often awaited off the
         // UI thread after PDF rendering, and GetForCurrentThread() is then null. Fall back to the
         // caller's queue when registration ran without one (tests). Uno has no static UI dispatcher.
-        var dispatcher = OperatingSystem.IsMacOS()
+        var dispatcher = OperatingSystem.IsMacOS() || OperatingSystem.IsIOS()
             ? UnoRegistration.UiDispatcher ?? UnoRegistration.TryGetCurrentDispatcher()
             : null;
 
@@ -53,31 +53,40 @@ public sealed class UnoReportPrinter : IReportPrinter
             .ConfigureAwait(false);
 
         // Between rendering and the panel is the last point a cancellation can still be honoured:
-        // once AppKit owns the print panel it is the user's, not the caller's, to dismiss.
+        // once the system owns the print panel it is the user's, not the caller's, to dismiss.
         cancellationToken.ThrowIfCancellationRequested();
 
+        if (OperatingSystem.IsBrowser())
+        {
+            await BrowserPdfPrint.PrintAsync(pdfBytes, PrintPaper.From(report.PageFormat)).ConfigureAwait(false);
+            return;
+        }
+
         if (dispatcher is not null
-            && await TryShowMacPrintPanelAsync(dispatcher, report, pdfBytes, cancellationToken)
+            && await TryShowPrintPanelAsync(dispatcher, report, pdfBytes, cancellationToken)
                 .ConfigureAwait(false))
         {
             return;
         }
 
+        if (OperatingSystem.IsIOS())
+            throw new NotSupportedException("Printing is not available on this device.");
+
         DesktopPdfPrint.OpenInShell(pdfBytes);
     }
 
     /// <summary>
-    ///     Shows the macOS Print panel, returning <c>false</c> when it could not be shown so the
-    ///     caller falls back to opening the PDF in the default viewer.
+    ///     Shows the macOS Print panel or the iOS print sheet, returning <c>false</c> when it could not
+    ///     be shown. The caller then opens the PDF in the default viewer, where there is one.
     /// </summary>
-    private static async Task<bool> TryShowMacPrintPanelAsync(
+    private static async Task<bool> TryShowPrintPanelAsync(
         DispatcherQueue dispatcher, Report report, byte[] pdfBytes, CancellationToken cancellationToken)
     {
         var jobName = string.IsNullOrWhiteSpace(report.Metadata.Title) ? "Report" : report.Metadata.Title;
         var paper = PrintPaper.From(report.PageFormat);
 
         if (dispatcher.HasThreadAccess)
-            return DesktopPdfPrint.TryShowMacPrintPanel(pdfBytes, jobName, paper);
+            return ShowPrintPanel(pdfBytes, jobName, paper);
 
         var shown = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         if (!dispatcher.TryEnqueue(() =>
@@ -93,7 +102,7 @@ public sealed class UnoReportPrinter : IReportPrinter
 
                 try
                 {
-                    shown.TrySetResult(DesktopPdfPrint.TryShowMacPrintPanel(pdfBytes, jobName, paper));
+                    shown.TrySetResult(ShowPrintPanel(pdfBytes, jobName, paper));
                 }
                 catch (Exception ex)
                 {
@@ -106,4 +115,9 @@ public sealed class UnoReportPrinter : IReportPrinter
 
         return await shown.Task.ConfigureAwait(false);
     }
+
+    private static bool ShowPrintPanel(byte[] pdfBytes, string jobName, PrintPaper paper)
+        => OperatingSystem.IsIOS()
+            ? IosPdfPrint.TryShowPrintSheet(pdfBytes, jobName, paper)
+            : DesktopPdfPrint.TryShowMacPrintPanel(pdfBytes, jobName, paper);
 }

@@ -271,8 +271,8 @@ up, both anchored on the point they were made at.
   </tr>
 </table>
 
-Android, iOS and Mac Catalyst are the platforms the package is built for; the Windows target only
-appears when packing on a Windows host, and ships untested.
+The package is built for Android, iOS, Mac Catalyst and Windows. The Windows target can only be built
+on a Windows host. It is compiled in CI but has not been tested in a running application.
 
 ### Avalonia
 
@@ -385,10 +385,10 @@ events only bubble — a descendant's handler is what runs before the `ScrollVie
 like Avalonia's `MacPinchMonitor` is needed: WinUI raises `ManipulationDelta` for a trackpad pinch on
 every Uno host.
 
-Printing is desktop only — macOS through the PDFKit Print panel, Windows through the shell print
-verb, Linux by opening the PDF. Android, iOS and WebAssembly throw `PlatformNotSupportedException`;
-produce the bytes through `PysarUno.ExportService` and hand them to `PysarUno.Sharer` (a download
-on WebAssembly, a share/open sheet on Android and iOS).
+Printing opens the PDFKit Print panel on macOS, the print sheet on iOS and the browser's print dialog
+on WebAssembly. Windows prints through the default PDF application, and Linux opens the PDF in the
+default viewer. Android throws `PlatformNotSupportedException`; produce the bytes through
+`PysarUno.ExportService` there and hand them to `PysarUno.Sharer`, which opens a share sheet.
 
 ### Blazor
 

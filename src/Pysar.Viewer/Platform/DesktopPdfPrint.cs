@@ -25,17 +25,25 @@ public static class DesktopPdfPrint
     ///     Writes <paramref name="pdfBytes"/> to a temp file and opens the OS print UI or viewer.
     ///     Files left by prints more than a day old are deleted first.
     /// </summary>
-    public static void OpenInShell(byte[] pdfBytes)
+    public static void OpenInShell(byte[] pdfBytes) => OpenInShell(pdfBytes, Path.GetTempPath());
+
+    /// <summary>
+    ///     The same for a host that keeps its temporary files in <paramref name="directory"/>.
+    /// </summary>
+    internal static void OpenInShell(byte[] pdfBytes, string directory)
     {
         ArgumentNullException.ThrowIfNull(pdfBytes);
-        DeleteStalePdfs(Path.GetTempPath());
-        OpenPath(WriteTemporaryPdf(pdfBytes));
+        DeleteStalePdfs(directory);
+        OpenPath(WriteTemporaryPdf(pdfBytes, directory));
     }
 
-    public static string WriteTemporaryPdf(byte[] pdfBytes)
+    public static string WriteTemporaryPdf(byte[] pdfBytes) => WriteTemporaryPdf(pdfBytes, Path.GetTempPath());
+
+    internal static string WriteTemporaryPdf(byte[] pdfBytes, string directory)
     {
         ArgumentNullException.ThrowIfNull(pdfBytes);
-        var path = Path.Combine(Path.GetTempPath(), $"{TemporaryPdfPrefix}{Guid.NewGuid():N}.pdf");
+        Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, $"{TemporaryPdfPrefix}{Guid.NewGuid():N}.pdf");
         File.WriteAllBytes(path, pdfBytes);
         return path;
     }

@@ -21,7 +21,14 @@
     </ItemGroup>
 
     <ItemGroup>
+        <InternalsVisibleTo Include="Pysar.Maui" />
         <InternalsVisibleTo Include="Pysar.Viewer.Tests" />
+    </ItemGroup>
+
+    <!-- Blazor serves this script as a static web asset; other WebAssembly hosts have none to serve. -->
+    <ItemGroup>
+        <EmbeddedResource Include="..\Pysar.Blazor\wwwroot\reportPrint.js"
+                          LogicalName="Pysar.Viewer.Scripts.reportPrint.js" />
     </ItemGroup>
 
 </Project>

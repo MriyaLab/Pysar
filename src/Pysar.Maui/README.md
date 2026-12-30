@@ -5,8 +5,8 @@ for .NET: application-package asset access, font registration, PDF export, shari
 zoomable `ReportView`. It installs a `DefaultReportPlatformHandler` over `AppPackageFileSystem` for file and font access, and brings
 the right SkiaSharp native assets for each target platform.
 
-Android, iOS and Mac Catalyst are the platforms the package is built for; the Windows target only
-appears when packing on a Windows host, and ships untested.
+The package is built for Android, iOS, Mac Catalyst and Windows. The Windows target can only be built
+on a Windows host. It is compiled in CI but has not been tested in a running application.
 
 ## Setup
 

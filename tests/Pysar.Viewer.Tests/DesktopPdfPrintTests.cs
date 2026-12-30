@@ -23,6 +23,22 @@ public class DesktopPdfPrintTests
     }
 
     [Fact]
+    public void WriteTemporaryPdf_CreatesTheGivenDirectory()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"pysar-tests-{Guid.NewGuid():N}");
+        try
+        {
+            var path = DesktopPdfPrint.WriteTemporaryPdf("%PDF-1.4 test"u8.ToArray(), directory);
+
+            Assert.Equal(directory, Path.GetDirectoryName(path));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void WriteTemporaryPdf_RejectsNull()
         => Assert.Throws<ArgumentNullException>(() => DesktopPdfPrint.WriteTemporaryPdf(null!));
 

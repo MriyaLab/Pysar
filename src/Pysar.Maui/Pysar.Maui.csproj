@@ -4,7 +4,7 @@
         <TargetFrameworks>net10.0-android;net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
         <!--
           The Windows implementation can only be built on a Windows host, so the target framework is
-          added conditionally. It ships untested until someone builds the package there.
+          added conditionally. CI packs there, so the published package has every target.
         -->
         <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
 

@@ -254,11 +254,16 @@ await printer.PrintAsync(builtReport);
 - MAUI: registered by `UsePysar` as `IReportPrinter` (`MauiReportPrinter`)
 - Avalonia: `new AvaloniaReportPrinter(ReportViewRenderer.Instance)` after `UsePysar`
 - WPF (Windows only): `new WpfReportPrinter(ReportViewRenderer.Instance)` after `UsePysar`
-- Uno (desktop only): `new UnoReportPrinter(PysarUno.Renderer)` after `UsePysar`. Android, iOS
-  and WebAssembly throw `PlatformNotSupportedException` - produce the bytes through
-  `PysarUno.ExportService` and share or download them from the application
+- Uno: `new UnoReportPrinter(PysarUno.Renderer)` after `UsePysar`
 - Blazor: `BlazorReportPrinter` + `reportPrint.js` (browser print dialog)
 - Console sample: `--print` opens OS print/preview for generated PDFs
+
+Avalonia and Uno print on Windows, macOS, Linux, iOS and in the browser. On Android they throw
+`PlatformNotSupportedException`: export the PDF and share it from the application instead. MAUI prints
+on Android.
+
+In the browser, a page with a Content Security Policy has to allow `data:` in `script-src` and `blob:`
+in `frame-src` for Avalonia and Uno to print.
 
 The report must already have `Build()` called. Printing uses the same vector PDF pipeline as export.
 

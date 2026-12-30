@@ -96,7 +96,7 @@ jobs:
 
   pack-maui:
     needs: version
-    runs-on: macos-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
@@ -112,9 +112,8 @@ jobs:
         with:
           distribution: 'microsoft'
           java-version: '21'
-      # android/ios/maccatalyst are the only unconditional TargetFrameworks (see the csproj
-      # comment); the windows one only activates when building on a Windows host, so it is not
-      # produced here - this job only covers what macos-latest can actually build.
+      # Windows is the one host that builds every target: the windows one needs it (see the csproj
+      # comment), and a class library needs no Mac for ios and maccatalyst.
       - run: dotnet workload install maui
       - run: dotnet pack src/Pysar.Maui/Pysar.Maui.csproj -c Release -o artifacts -p:PackageVersion=${{ needs.version.outputs.version }} -p:ReleaseNotesFile=${{ github.workspace }}/release-notes.txt
       - uses: actions/upload-artifact@v6

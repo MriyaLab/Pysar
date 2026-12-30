@@ -129,13 +129,18 @@ var printer = new UnoReportPrinter(PysarUno.Renderer);
 await printer.PrintAsync(builtReport);
 ```
 
-Desktop only. macOS shows the system Print panel through PDFKit, Windows uses the shell print verb,
-and Linux opens the PDF in the default viewer to print from there.
+| Host | What opens |
+| --- | --- |
+| macOS | the system Print panel, through PDFKit |
+| Windows | the default PDF application's print command, or the PDF itself when it has none |
+| Linux | the PDF in the default viewer, to print from there |
+| iOS | the system print sheet |
+| WebAssembly | the browser's print dialog |
+| Android | nothing: `PlatformNotSupportedException` |
 
-Android, iOS and WebAssembly throw `PlatformNotSupportedException`: each of their print paths belongs
-to an activity, a view controller or the browser, and none is reachable from a class library without
-that platform's own target framework — which this package deliberately does not have. Produce the
-bytes yourself on those hosts and share or download them:
+Android prints through a Java class the application has to subclass, which a library cannot do
+without that platform's own target framework — and this package deliberately does not have one.
+Produce the bytes yourself there and share them:
 
 ```csharp
 var pdf = await PysarUno.ExportService.ExportAsync(builtReport, ExportFormat.Pdf);

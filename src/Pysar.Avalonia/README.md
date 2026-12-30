@@ -59,6 +59,17 @@ await printer.PrintAsync(builtReport);
 
 The report must already have `Build()` called.
 
+| Host | What opens |
+| --- | --- |
+| macOS | the system Print panel, through PDFKit |
+| Windows | the default PDF application's print command, or the PDF itself when it has none |
+| Linux | the PDF in the default viewer, to print from there |
+| iOS | the system print sheet |
+| WebAssembly | the browser's print dialog |
+| Android | nothing: `PlatformNotSupportedException` |
+
+On Android, produce the PDF through `PysarAvalonia.ExportService` and share it from the application.
+
 ## Documentation
 
 - [Repository and full README](https://github.com/MriyaLab/Pysar)
