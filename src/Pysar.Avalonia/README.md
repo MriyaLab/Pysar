@@ -66,9 +66,7 @@ The report must already have `Build()` called.
 | Linux | the PDF in the default viewer, to print from there |
 | iOS | the system print sheet |
 | WebAssembly | the browser's print dialog |
-| Android | nothing: `PlatformNotSupportedException` |
-
-On Android, produce the PDF through `PysarAvalonia.ExportService` and share it from the application.
+| Android | the system print dialog |
 
 ## Documentation
 

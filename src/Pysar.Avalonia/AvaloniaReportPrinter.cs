@@ -9,10 +9,9 @@ namespace Pysar.Avalonia;
 
 /// <summary>
 ///     Renders a vector PDF and opens the host's print UI: the system Print panel on macOS, the print
-///     sheet on iOS and the browser's print dialog on WebAssembly. Windows prints through the default
-///     PDF application, or opens the PDF there when it registers no print verb. Linux opens the PDF in
-///     the default viewer. Android is not supported and throws
-///     <see cref="PlatformNotSupportedException"/>.
+///     sheet on iOS, the print dialog on Android and the browser's print dialog on WebAssembly. Windows
+///     prints through the default PDF application, or opens the PDF there when it registers no print
+///     verb. Linux opens the PDF in the default viewer.
 /// </summary>
 public sealed class AvaloniaReportPrinter : IReportPrinter
 {
@@ -27,13 +26,6 @@ public sealed class AvaloniaReportPrinter : IReportPrinter
     public async Task PrintAsync(Report report, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(report);
-
-        if (OperatingSystem.IsAndroid())
-        {
-            throw new PlatformNotSupportedException(
-                "Printing is not implemented for Avalonia on Android. Render the report through "
-                + "PysarAvalonia.ExportService and share the PDF bytes from the application.");
-        }
 
         var pdfBytes = await _renderer.RenderToPdfBytesAsync(report, cancellationToken)
             .ConfigureAwait(false);
@@ -59,6 +51,12 @@ public sealed class AvaloniaReportPrinter : IReportPrinter
         if (OperatingSystem.IsBrowser())
         {
             await BrowserPdfPrint.PrintAsync(pdfBytes, paper).ConfigureAwait(false);
+            return;
+        }
+
+        if (OperatingSystem.IsAndroid())
+        {
+            await AndroidPdfPrint.PrintAsync(pdfBytes, jobName, paper).ConfigureAwait(false);
             return;
         }
 

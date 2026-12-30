@@ -43,6 +43,12 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
+      # Pysar.Viewer has an Android build, which every other project reaches through its reference.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'microsoft'
+          java-version: '21'
+      - run: dotnet workload install android
       - run: dotnet pack Pysar.CI.slnf -c Release -o artifacts -p:PackageVersion=${{ needs.version.outputs.version }}
       - uses: actions/upload-artifact@v6
         with:
@@ -81,6 +87,12 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
+      # Pysar.Viewer has an Android build, which every other project reaches through its reference.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'microsoft'
+          java-version: '21'
+      - run: dotnet workload install android
       # Wpf.csproj only takes the net10.0-windows/UseWPF branch on a Windows host (see the
       # csproj comment); on any other OS it packs a non-packable placeholder instead.
       - run: dotnet pack src/Pysar.Wpf/Pysar.Wpf.csproj -c Release -o artifacts -p:PackageVersion=${{ needs.version.outputs.version }}

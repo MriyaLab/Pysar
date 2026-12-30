@@ -1,7 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
+        <!--
+          Printing on Android needs a class that Java can call, and only the Android target framework
+          can compile one. An application for Android gets that build from NuGet even through
+          Pysar.Avalonia and Pysar.Uno, which target net10.0 alone, so the public API of both builds
+          has to stay the same. Building it needs the android workload.
+        -->
+        <TargetFrameworks>net10.0;net10.0-android</TargetFrameworks>
+        <SupportedOSPlatformVersion Condition="'$(TargetFramework)' == 'net10.0-android'">21.0</SupportedOSPlatformVersion>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <RootNamespace>Pysar.Viewer</RootNamespace>
@@ -15,6 +22,12 @@
         <Description>Framework-neutral logic for a paginated report viewer: page geometry, zoom, tile planning and the tile cache.</Description>
         <PackageTags>report;viewer;pysar;skiasharp</PackageTags>
     </PropertyGroup>
+
+    <!-- The same file suffix convention as Pysar.Maui. -->
+    <ItemGroup Condition="'$(TargetFramework)' != 'net10.0-android'">
+        <Compile Remove="**\*.Android.cs" />
+        <None Include="**\*.Android.cs" />
+    </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\Pysar\Pysar.csproj" />
