@@ -120,9 +120,10 @@ public partial class ReportView : UserControl, IReportViewHost, IReportViewSurfa
             new WpfBinding(nameof(Background)) { Source = this });
 
         _scroll.Content = _canvas;
-        _scroll.ScrollChanged += (_, _) => OnScrolled();
-
-        SizeChanged += (_, _) => OnViewportChanged();
+        // Also the resize hook: ScrollViewer publishes its new viewport only after layout, once
+        // SizeChanged has already been raised, so a SizeChanged handler would centre the pages in
+        // the previous width.
+        _scroll.ScrollChanged += (_, args) => OnScrollChanged(args);
 
         AddInputHandlers();
 
@@ -427,6 +428,18 @@ public partial class ReportView : UserControl, IReportViewHost, IReportViewSurfa
 
     private Task StartSessionAsync(Report? report)
         => _reportSession.LoadAsync(report, ReportViewRenderer.Instance);
+
+    /// <summary>
+    ///     Tells a change of the viewport's size - a resize, a scrollbar appearing - apart from a
+    ///     scroll, which only moves what is already laid out.
+    /// </summary>
+    private void OnScrollChanged(ScrollChangedEventArgs args)
+    {
+        if (args.ViewportWidthChange != 0 || args.ViewportHeightChange != 0)
+            OnViewportChanged();
+        else
+            OnScrolled();
+    }
 
     /// <summary>
     ///     Reacts to the view having scrolled.
